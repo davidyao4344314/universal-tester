@@ -29,4 +29,4 @@ Web UI, API server, other languages, interactive terminal sessions, persistent s
 
 ## Release assumptions
 
-The first supported environment is macOS with Python 3.12 or later. Projects are explicitly selected by the operator. A dependency-free fixture is the first delivery target. Local wheel provisioning follows before MVP completion. If guaranteed network denial becomes a release requirement, it needs a dedicated execution control and its own decision record.
+Local planning targets macOS with Python 3.12 or later. The verification host depends on the network-disabled runner feasibility test. Verification stops before target execution if that boundary is unavailable. A dependency-free fixture is the first execution target, followed by local wheel provisioning.

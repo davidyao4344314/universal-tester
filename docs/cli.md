@@ -1,6 +1,6 @@
 # CLI specification
 
-The CLI supports `--help`, `--version`, and `plan`, including through `python -m universal_tester`. The full verification command is planned.
+The CLI supports `--help`, `--version`, `plan`, `inspect`, and a verification preflight through `verify`, including through `python -m universal_tester`.
 
 ```sh
 universal-tester plan --requirements requirements.md --out scenarios.json
@@ -19,7 +19,7 @@ Unstructured text remains unresolved, except in an explicitly labeled `## Contex
 
 `inspect` reports launch candidates and dependency declarations from local metadata and filenames. It does not select or execute a command, or derive assertions from candidate files.
 
-`verify` requires a reviewed plan with a matching requirements hash. Commands are stored as an approved Python entry point and argument list per scenario. The runner invokes the venv interpreter and preserves literal argument boundaries. A proposed optional `--wheelhouse DIR` selects local dependency artifacts. Outputs are written to an explicit run directory with report-relative evidence references. Existing output destinations are rejected.
+`verify` re-derives and validates the plan against the requirements. The current implementation writes a blocked report and returns 2 because an offline runner is still pending. An existing report is rejected. Future execution will require a verified offline runner and an explicit launch selection.
 
 | Exit code | Meaning for `verify` |
 | --- | --- |

@@ -15,7 +15,7 @@ Universal Tester is a single local Python process that reads requirements and a 
 | `reporting` | `write_report(result, destination) -> Path`. Serialize a versioned report and publish it after evidence has been written. |
 | `__main__` | Parse the CLI and map outcomes to exit codes. Dispatch only the explicitly chosen command. |
 
-Only the CLI scaffold exists today. The other module names and signatures describe proposed implementation boundaries.
+Scenario drafting and validation, metadata inspection, the pure evaluator, and the offline verification preflight are implemented. Workspace preparation, target execution, and evidence artifact collection remain planned. The full interfaces below describe the intended execution lifecycle.
 
 ## Core records
 

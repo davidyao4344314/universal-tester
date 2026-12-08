@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import tempfile
@@ -16,10 +17,11 @@ class CliSmokeTests(unittest.TestCase):
             timeout=5,
         )
 
-    def test_help_describes_scaffold(self) -> None:
+    def test_help_lists_available_commands(self) -> None:
         result = self.invoke("--help")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Universal Tester scaffold", result.stdout)
+        for command in ("plan", "inspect", "verify"):
+            self.assertIn(command, result.stdout)
 
     def test_version(self) -> None:
         result = self.invoke("--version")
@@ -34,3 +36,36 @@ class CliSmokeTests(unittest.TestCase):
         result = self.invoke("plan", "--requirements", str(source), "--out", str(output))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Review this prose requirement.", output.read_text(encoding="utf-8"))
+
+    def test_verify_blocks_before_running_candidate(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        project = root / "candidate"
+        project.mkdir()
+        marker = root / "executed"
+        (project / "app.py").write_text(
+            f"from pathlib import Path\nPath({str(marker)!r}).touch()\n", encoding="utf-8"
+        )
+        requirements, plan, report = (root / name for name in ("req.md", "plan.json", "report.json"))
+        requirements.write_text(
+            "```universal-tester-case\n"
+            '{"id":"run","args":[],"assertions":[{"select":"exit_code","op":"equals","expected":0}]}\n'
+            "```\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            self.invoke("plan", "--requirements", str(requirements), "--out", str(plan)).returncode, 0
+        )
+        args = (
+            "verify", "--project", str(project), "--requirements", str(requirements),
+            "--scenarios", str(plan), "--report", str(report),
+        )
+        result = self.invoke(*args)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        data = json.loads(report.read_text())
+        self.assertEqual(data["execution"]["blocker"], "OFFLINE_BOUNDARY_UNAVAILABLE")
+        self.assertEqual(data["verdict"], "INCOMPLETE")
+        self.assertEqual(data["findings"][0]["scenario_id"], "run")
+        self.assertFalse(data["execution"]["target_started"])
+        self.assertFalse(marker.exists())
+        self.assertEqual(self.invoke(*args).returncode, 3)
+        self.assertEqual(json.loads(report.read_text()), data)

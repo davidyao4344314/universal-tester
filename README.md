@@ -2,7 +2,7 @@
 
 Universal Tester is a planned Python CLI for independently checking whether a Python CLI project satisfies the user's original requirements. It will turn `requirements.md` into reviewable scenarios, run them against a temporary project copy, and report what was verified, contradicted, or left unresolved.
 
-The CLI supports `--help`, `--version`, and `plan`. The planner drafts scenarios from explicit Markdown cases and marks free-form requirements for review.
+The planner drafts scenarios from explicit Markdown cases and flags free-form requirements for review. `inspect` lists launch candidates. `verify` validates plans and reports `INCOMPLETE` until a verified offline runner is available.
 
 ## Start locally
 
@@ -25,4 +25,4 @@ To use the installed `universal-tester` entry point, create a development venv a
 - [Implementation roadmap](docs/roadmap.md) defines milestones and how to start the first one.
 - [Development and testing](CONTRIBUTING.md) describe conventions and the test strategy.
 
-Universal Tester is designed for trusted local projects. A temporary copy and a Python venv separate files and dependencies for repeatable tests. Target code still runs with the invoking user's permissions. Network-dependent verification is outside the MVP.
+Universal Tester is designed for trusted local projects. Verification requires a network-disabled runner. Temporary copies and Python venvs provide working-copy and dependency isolation.

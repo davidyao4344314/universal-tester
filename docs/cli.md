@@ -4,6 +4,7 @@ The CLI supports `--help`, `--version`, and `plan`, including through `python -m
 
 ```sh
 universal-tester plan --requirements requirements.md --out scenarios.json
+universal-tester inspect --project ./candidate
 universal-tester verify --project ./candidate --requirements requirements.md \
   --scenarios scenarios.json --report runs/example/report.json
 ```
@@ -15,6 +16,8 @@ universal-tester verify --project ./candidate --requirements requirements.md \
 ```
 
 Unstructured text remains unresolved, except in an explicitly labeled `## Context` section. Add explicit cases to the user-authored requirements and regenerate to resolve coverage. Plan validation re-derives the draft from the source and rejects edited expectations.
+
+`inspect` reports launch candidates and dependency declarations from local metadata and filenames. It does not select or execute a command, or derive assertions from candidate files.
 
 `verify` requires a reviewed plan with a matching requirements hash. Commands are stored as an approved Python entry point and argument list per scenario. The runner invokes the venv interpreter and preserves literal argument boundaries. A proposed optional `--wheelhouse DIR` selects local dependency artifacts. Outputs are written to an explicit run directory with report-relative evidence references. Existing output destinations are rejected.
 

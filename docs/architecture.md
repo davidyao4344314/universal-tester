@@ -8,6 +8,7 @@ Universal Tester is a single local Python process that reads requirements and a 
 | --- | --- |
 | `requirements` | `read_requirements(path) -> RequirementSet`. Read Markdown, derive source references, and preserve the source hash. |
 | `scenarios` | `draft(requirements) -> ScenarioPlan` and `validate(plan, requirements) -> CoveragePlan`. Propose supported assertions and validate provenance, inputs, and coverage. |
+| `inspection` | `inspect_project(project) -> dict`. Read declared console scripts, dependencies, and root-level Python filenames. Return candidate launches for operator selection. |
 | `workspace` | `prepare(project, policy) -> RunEnvironment`. Copy the candidate, provision the venv, and manage cleanup. |
 | `runner` | `execute(scenario, environment) -> Observation`. Run an argument vector, enforce time and capture limits, and collect evidence. |
 | `evaluation` | `evaluate(coverage, observations) -> VerificationResult`. Compare recorded values to approved assertions and aggregate verdicts. |

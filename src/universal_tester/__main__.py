@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from universal_tester import __version__
+from universal_tester.inspection import inspect_project
 from universal_tester.scenarios import draft
 
 
@@ -22,6 +23,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     plan = commands.add_parser("plan", help="Draft scenarios without inspecting or running a target.")
     plan.add_argument("--requirements", type=Path, required=True)
     plan.add_argument("--out", type=Path, required=True)
+    inspect = commands.add_parser("inspect", help="List candidate launch commands and dependencies.")
+    inspect.add_argument("--project", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "plan":
         try:
@@ -29,6 +32,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             with args.out.open("x", encoding="utf-8") as stream:
                 json.dump(content, stream, indent=2, ensure_ascii=False)
                 stream.write("\n")
+        except (OSError, ValueError) as exc:
+            parser.exit(3, f"{exc}\n")
+    elif args.command == "inspect":
+        try:
+            print(json.dumps(inspect_project(args.project), indent=2))
         except (OSError, ValueError) as exc:
             parser.exit(3, f"{exc}\n")
     else:

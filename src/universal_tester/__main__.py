@@ -2,17 +2,25 @@
 
 import argparse
 import json
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from universal_tester import __version__
 from universal_tester.inspection import inspect_project
+from universal_tester.publication import publish_json
 from universal_tester.scenarios import draft
 from universal_tester.verification import verify
 
 
+class ArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        self.print_usage(sys.stderr)
+        self.exit(3, f"{self.prog}: error: {message}\n")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser = ArgumentParser(
         prog="universal-tester",
         description="Draft independent CLI scenarios from explicit Markdown cases.",
     )
@@ -31,10 +39,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "plan":
         try:
-            content = draft(args.requirements)
-            with args.out.open("x", encoding="utf-8") as stream:
-                json.dump(content, stream, indent=2, ensure_ascii=False)
-                stream.write("\n")
+            publish_json(args.out, draft(args.requirements))
         except (OSError, ValueError) as exc:
             parser.exit(3, f"{exc}\n")
     elif args.command == "inspect":

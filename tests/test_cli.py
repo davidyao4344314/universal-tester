@@ -36,6 +36,32 @@ class CliSmokeTests(unittest.TestCase):
         result = self.invoke("plan", "--requirements", str(source), "--out", str(output))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Review this prose requirement.", output.read_text(encoding="utf-8"))
+        prior = output.read_bytes()
+        source.write_text("A different requirement.\n", encoding="utf-8")
+        self.assertEqual(
+            self.invoke("plan", "--requirements", str(source), "--out", str(output)).returncode, 3
+        )
+        self.assertEqual(output.read_bytes(), prior)
+
+    def test_plan_serialization_failure_leaves_no_destination(self) -> None:
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        source = folder / "requirements.md"
+        output = folder / "out" / "scenarios.json"
+        source.write_text(
+            "```universal-tester-case\n"
+            '{"id":"example","args":[],"assertions":'
+            '[{"select":"stdout","op":"equals","expected":"\\ud800"}]}\n'
+            "```\n",
+            encoding="utf-8",
+        )
+        result = self.invoke("plan", "--requirements", str(source), "--out", str(output))
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertFalse(output.parent.exists())
+
+    def test_invalid_verify_invocation_is_distinct_from_incomplete(self) -> None:
+        result = self.invoke("verify")
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn("required", result.stderr)
 
     def test_verify_blocks_before_running_candidate(self) -> None:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -69,3 +95,12 @@ class CliSmokeTests(unittest.TestCase):
         self.assertFalse(marker.exists())
         self.assertEqual(self.invoke(*args).returncode, 3)
         self.assertEqual(json.loads(report.read_text()), data)
+
+        alias = root / "candidate-alias"
+        alias.symlink_to(project, target_is_directory=True)
+        for destination in (project, alias):
+            with self.subTest(destination=destination):
+                rejected = self.invoke(*args[:-1], str(destination / "runs" / "report.json"))
+                self.assertEqual(rejected.returncode, 3, rejected.stderr)
+                self.assertIn("outside the original project", rejected.stderr)
+                self.assertFalse((project / "runs").exists())

@@ -41,3 +41,20 @@ class ScenarioTests(unittest.TestCase):
         plan = draft(self.path)
         self.assertFalse(plan["scenarios"])
         self.assertEqual(len(plan["unresolved"]), 1)
+
+    def test_markdown_comments_do_not_create_scenarios_or_change_context(self):
+        source = "<!--\r\n## Context\r\n" + CASE.replace("\n", "\r\n") + "-->\r\n"
+        visible = CASE.replace("\n", "\r\n")
+        self.path.write_bytes((source + visible).encode())
+        plan = draft(self.path)
+        self.assertEqual(len(plan["scenarios"]), 1)
+        self.assertEqual(plan["scenarios"][0]["source"]["start_line"], 7)
+        self.assertEqual(plan["scenarios"][0]["source"]["quote"], visible)
+        self.assertEqual(plan["unresolved"], [])
+
+    def test_literal_comment_markers_in_code_and_assertions_are_preserved(self):
+        case = CASE.replace("1.2.0", "<!-- literal -->")
+        self.path.write_text("Display `<!--` literally.\n" + case, encoding="utf-8")
+        plan = draft(self.path)
+        self.assertEqual(plan["scenarios"][0]["assertions"][0]["expected"], "<!-- literal -->")
+        self.assertEqual(len(plan["unresolved"]), 1)

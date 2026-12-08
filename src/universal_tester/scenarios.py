@@ -8,6 +8,30 @@ from pathlib import Path, PurePosixPath
 CASE_START = "```universal-tester-case"
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
+COMMENT_OR_CODE = re.compile(r"(?P<comment><!--)|(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)")
+
+
+def visible_text(line: str, in_comment: bool) -> tuple[str, bool]:
+    """Remove comment text outside fenced blocks while retaining literal inline code."""
+    parts = []
+    while line:
+        if in_comment:
+            _, closer, line = line.partition("-->")
+            if not closer:
+                break
+            in_comment = False
+        else:
+            token = COMMENT_OR_CODE.search(line)
+            if token is None:
+                parts.append(line)
+                break
+            parts.append(line[:token.start()])
+            if token.group("comment"):
+                in_comment = True
+            else:
+                parts.append(token.group())
+            line = line[token.end():]
+    return "".join(parts), in_comment
 
 
 def unique_fields(pairs):
@@ -72,15 +96,20 @@ def draft(path: Path) -> dict:
 
     index = 0
     in_context = False
+    in_comment = False
     while index < len(lines):
         start = index
         line = lines[index].rstrip("\r\n")
         index += 1
-        if heading := re.match(r"^ {0,3}(#{1,6})\s+(.+)$", line):
+        fence = FENCE.match(line) if not in_comment else None
+        visible = line
+        if not fence:
+            visible, in_comment = visible_text(line, in_comment)
+        if heading := re.match(r"^ {0,3}(#{1,6})\s+(.+)$", visible):
             if len(heading[1]) <= 2:
                 in_context = len(heading[1]) == 2 and heading[2].strip() == "Context"
             continue
-        if fence := FENCE.match(line):
+        if fence:
             marker, info = fence.groups()
             closing = re.compile(r"^ {0,3}" + re.escape(marker[0]) + r"{" + str(len(marker)) + r",}\s*$")
             while index < len(lines) and not closing.fullmatch(lines[index].rstrip("\r\n")):
@@ -100,7 +129,7 @@ def draft(path: Path) -> dict:
                 raise ValueError(f"Duplicate case ID: {case['id']}")
             identifiers.add(case["id"])
             scenarios.append({**case, "source": cite(start, index)})
-        elif line.strip() and not in_context:
+        elif visible.strip() and not in_context:
             unresolved.append({"source": cite(start, index), "reason": "Review this prose requirement."})
     return {
         "schema_version": 1,

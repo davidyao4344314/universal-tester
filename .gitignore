@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+verification-plan.json
+verification-run/

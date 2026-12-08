@@ -1,10 +1,10 @@
 # Implementation roadmap
 
-Implementation is ready to start at Milestone 1. This repository establishes the design baseline and contains no application implementation.
+Implementation is ready to start at Milestone 1. The package and its smoke tests cover CLI help and version output.
 
 ## Milestone 1 — Requirements and model foundation
 
-**Start here.** Create a branch, add minimal packaging for CPython 3.12 and the `src/universal_tester/` and `tests/` directories, then implement the shared records and requirements source reader. Add the pure verdict roll-up with in-memory inputs. Use a requirements fixture with two repeated statements at distinct lines, one supported case block, one prose requirement requiring review, and one explicit context section.
+**Start here.** Create a branch and run the [scaffold checks](../README.md). Implement the shared records and requirements source reader under `src/universal_tester/`. Add the pure verdict roll-up with in-memory inputs. Use a requirements fixture with two repeated statements at distinct lines, one supported case block, one prose requirement requiring review, and one explicit context section.
 
 **Done when:** the standard-library test suite verifies source text and line spans, digest changes, duplicate statement identity, unresolved prose, malformed input, and verdict precedence for empty and mixed scope. No CLI or process execution is required for this milestone.
 
@@ -36,7 +36,7 @@ Connect planning, the runner, evaluation, and reporting. Add the installed entry
 
 | Risk or assumption | Validation or disposition |
 | --- | --- |
-| Existing product documents were unavailable. | Reconcile this baseline with any prior PRD or ADR that surfaces before committing to a conflicting behavior. |
+| The initial GitHub baseline assumed trusted offline targets on macOS. | The confirmed no-network scope drives the [Linux runner policy](adr/0002-offline-execution.md). macOS can still run the scaffold and platform-neutral development checks. |
 | Natural-language coverage is limited. | In Milestone 2, try a small sample of real requirements documents. Track how often they need reviewer-authored cases. Revisit the product baseline if structured-case coverage is inadequate. |
 | Namespace and launcher support vary by host. | Milestone 3 requires a supported Linux proof. If the environment cannot support it, revisit deployment through an ADR before shipping verification. |
 | Targets are trusted, and process groups have a limited cleanup boundary. | Milestone 3 verifies ordinary descendants and cancellation. Detached processes and arbitrary untrusted code remain outside supported use. |

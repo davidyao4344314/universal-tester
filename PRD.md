@@ -1,6 +1,6 @@
 # Product requirements
 
-**Status:** Initial MVP baseline derived from the supplied product brief. Earlier standalone PRD and ADR versions were unavailable. This file defines Universal Tester itself. A target's separate `requirements.md` defines the behavior being verified.
+**Status:** Initial MVP baseline based on the supplied product brief, reconciled with the GitHub repository's initial product and engineering baseline. This file defines Universal Tester itself. A target's separate `requirements.md` defines the behavior being verified.
 
 ## Purpose and audience
 

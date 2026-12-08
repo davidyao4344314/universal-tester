@@ -1,6 +1,6 @@
 # CLI interface specification
 
-These commands are planned. The application entry point will be `universal-tester`.
+The `universal-tester` scaffold supports `--help` and `--version`. The `plan` and `verify` commands below are planned.
 
 ## Plan
 

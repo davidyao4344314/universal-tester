@@ -1,6 +1,6 @@
 # Initial testing strategy
 
-Use the standard-library `unittest` suite. Keep fast checks independent of the filesystem and subprocess where possible. Use temporary directories and small original Python fixtures for the checks that need real files or processes. No tests or executable fixtures exist in this planning checkout. Each milestone adds its own checks.
+Use the standard-library `unittest` suite. Keep fast checks independent of the filesystem and subprocess where possible. Use temporary directories and small original Python fixtures for the checks that need real files or processes. The repository has scaffold smoke tests and a separate [Codex handoff benchmark](../benchmarks/codex-orchestration/README.md). Each implementation milestone adds its own checks.
 
 ## Test layers
 

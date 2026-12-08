@@ -1,0 +1,50 @@
+{
+  "complete": {
+    "observations": {
+      "REQ-COUNT": {"stdout": "evidence/count.stdout", "truncated": false},
+      "REQ-REJECT": {"stderr": "evidence/reject.stderr", "exit_code": 7, "truncated": false}
+    },
+    "evidence": {
+      "evidence/count.stdout": "2\n",
+      "evidence/reject.stderr": "invalid input\n"
+    },
+    "expected": {
+      "verdict": "PASS",
+      "findings": {
+        "REQ-COUNT": {"verdict": "PASS", "reason": "MATCH", "evidence": ["evidence/count.stdout"]},
+        "REQ-REJECT": {"verdict": "PASS", "reason": "MATCH", "evidence": ["evidence/reject.stderr", "observations.json"]}
+      }
+    }
+  },
+  "mixed": {
+    "observations": {
+      "REQ-COUNT": {"stdout": "evidence/count.stdout", "truncated": false},
+      "REQ-REJECT": {"setup_error": "DEPENDENCY_UNAVAILABLE"}
+    },
+    "evidence": {"evidence/count.stdout": "3\n"},
+    "expected": {
+      "verdict": "FAIL",
+      "findings": {
+        "REQ-COUNT": {"verdict": "FAIL", "reason": "CONTRADICTION", "evidence": ["evidence/count.stdout"]},
+        "REQ-REJECT": {"verdict": "INCOMPLETE", "reason": "DEPENDENCY_UNAVAILABLE", "evidence": ["observations.json"]}
+      }
+    }
+  },
+  "truncated": {
+    "observations": {
+      "REQ-COUNT": {"stdout": "evidence/count.stdout", "truncated": true},
+      "REQ-REJECT": {"stderr": "evidence/reject.stderr", "exit_code": 7, "truncated": false}
+    },
+    "evidence": {
+      "evidence/count.stdout": "2",
+      "evidence/reject.stderr": "invalid input\n"
+    },
+    "expected": {
+      "verdict": "INCOMPLETE",
+      "findings": {
+        "REQ-COUNT": {"verdict": "INCOMPLETE", "reason": "EVIDENCE_TRUNCATED", "evidence": ["evidence/count.stdout", "observations.json"]},
+        "REQ-REJECT": {"verdict": "PASS", "reason": "MATCH", "evidence": ["evidence/reject.stderr", "observations.json"]}
+      }
+    }
+  }
+}

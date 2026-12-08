@@ -1,6 +1,6 @@
 # Architecture overview
 
-**Implementation state:** All application modules described here are planned.
+**Implementation state:** The package exposes a help and version scaffold. The application modules described here are planned.
 
 The planned data flow is `requirements + target → plan → offline runner → observations → evaluation → report`. The CLI coordinates the flow. Planning and evaluation operate on plain records, so neither requires a live target process. There is one verifier process and one sequential execution worker per run.
 

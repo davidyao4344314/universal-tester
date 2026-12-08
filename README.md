@@ -4,7 +4,13 @@ Universal Tester is the independent functional verification step at the end of a
 
 ## Repository status
 
-This checkout contains the MVP product baseline, architecture decisions, interface contracts, roadmap, and testing strategy. The CLI, planner, runner, and reporting are planned. This checkout has no application package or runtime dependencies.
+This checkout contains the MVP product and engineering documentation and a Python scaffold that supports `--help` and `--version`. Requirements parsing, scenario generation, target execution, and verification reports are planned. The scaffold has no runtime dependencies.
+
+```sh
+PYTHONPATH=src python3 -m universal_tester --help
+PYTHONPATH=src python3 -m universal_tester --version
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
 
 ## Repository guide
 
@@ -18,9 +24,10 @@ This checkout contains the MVP product baseline, architecture decisions, interfa
 | [Roadmap](docs/roadmap.md) | Milestones, risks, and the first implementation task |
 | [Development conventions](CONTRIBUTING.md) | Local workflow, Python conventions, and review expectations |
 | [Testing strategy](docs/testing.md) | Fixtures, test matrix, and release verification |
+| [Codex orchestration benchmark](benchmarks/codex-orchestration/README.md) | Three scored verification handoff cases |
 
 ## Starting implementation
 
-Read the PRD, decision index, and [Milestone 1](docs/roadmap.md#milestone-1--requirements-and-model-foundation). Start a branch with `git switch -c milestone-1-requirements`. Use CPython 3.12, add the initial package and tests, and implement the requirements reader and verdict functions first. Run the planned standard-library suite with `python -m unittest discover -s tests -v` once the first test files exist. The runner milestones require an appropriate Linux host.
+Read the PRD, decision index, and [Milestone 1](docs/roadmap.md#milestone-1--requirements-and-model-foundation). Start a branch with `git switch -c milestone-1-requirements`. Use CPython 3.12 and extend the existing package with the requirements reader and verdict functions. Run the standard-library suite with `PYTHONPATH=src python3 -m unittest discover -s tests -v`. The runner milestones require an appropriate Linux host.
 
 The product accepts reviewed local Python targets. A copied work directory and virtual environment provide workspace and dependency separation. Arbitrary untrusted target code is outside the execution contract. See the [offline execution decision](docs/adr/0002-offline-execution.md).

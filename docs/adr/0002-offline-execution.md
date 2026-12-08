@@ -12,4 +12,4 @@ Start with Linux x86-64 and CPython 3.12. Use a provisioned, dedicated Linux exe
 
 ## Alternatives and consequences
 
-An application-level environment flag or pip's offline settings would leave target runtime network access available. A general-purpose sandbox would broaden the project beyond functional verification. The namespace approach limits supported hosts and requires a feasibility check for launcher privileges and process cleanup. An unsupported host can still plan scenarios. Verification reports the missing boundary rather than falling back to execution with networking.
+The initial GitHub design assumed trusted offline targets on macOS. An application-level environment flag or pip's offline settings would leave target runtime network access available, so Linux namespace enforcement is the verification baseline for the confirmed no-network scope. A general-purpose sandbox would broaden the project beyond functional verification. The namespace approach limits supported hosts and requires a feasibility check for launcher privileges and process cleanup. An unsupported host can still plan scenarios. Verification reports an unavailable execution boundary.

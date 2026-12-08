@@ -1,6 +1,6 @@
 # Architecture decision records
 
-These decisions establish the initial repository baseline. Each record captures the decision and its implementation implications.
+These decisions establish the initial repository baseline. Each record captures the decision and its implementation implications. The previous GitHub decision texts remain available in the initial GitHub commit.
 
 | ADR | Decision | Status |
 | --- | --- | --- |

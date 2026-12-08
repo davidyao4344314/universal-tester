@@ -2,7 +2,7 @@
 
 Universal Tester is a planned Python CLI for independently checking whether a Python CLI project satisfies the user's original requirements. It will turn `requirements.md` into reviewable scenarios, run them against a temporary project copy, and report what was verified, contradicted, or left unresolved.
 
-The initial repository contains the product specification, engineering decisions, and a Python scaffold. The scaffold supports `--help` and `--version`. Requirements parsing, scenario generation, target execution, and verification reports are planned.
+The CLI supports `--help`, `--version`, and `plan`. The planner drafts scenarios from explicit Markdown cases and marks free-form requirements for review.
 
 ## Start locally
 

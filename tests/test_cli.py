@@ -1,6 +1,8 @@
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from universal_tester import __version__
 
@@ -24,7 +26,11 @@ class CliSmokeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), f"universal-tester {__version__}")
 
-    def test_planned_command_is_unavailable(self) -> None:
-        result = self.invoke("verify")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("unrecognized arguments: verify", result.stderr)
+    def test_plan_writes_a_draft_without_launching_any_code(self) -> None:
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        source = folder / "requirements.md"
+        output = folder / "scenarios.json"
+        source.write_text("Handle errors well.\n", encoding="utf-8")
+        result = self.invoke("plan", "--requirements", str(source), "--out", str(output))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Review this prose requirement.", output.read_text(encoding="utf-8"))

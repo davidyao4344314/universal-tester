@@ -1,6 +1,6 @@
 # CLI specification
 
-The scaffold supports `universal-tester --help` and `universal-tester --version`, including through `python -m universal_tester`. The commands below are proposed.
+The CLI supports `--help`, `--version`, and `plan`, including through `python -m universal_tester`. The full verification command is planned.
 
 ```sh
 universal-tester plan --requirements requirements.md --out scenarios.json
@@ -8,7 +8,13 @@ universal-tester verify --project ./candidate --requirements requirements.md \
   --scenarios scenarios.json --report runs/example/report.json
 ```
 
-`plan` reads the source and creates a draft tied to its byte hash. It reports which criteria need clarification or a manually authored assertion. The operator reviews the draft and supplies missing launch or fixture details before setting the plan's review status. It performs no target execution.
+`plan` reads the source and creates a draft tied to its byte hash. It preserves source quotations and line spans. For example, this Markdown case specifies an output expectation:
+
+```universal-tester-case
+{"id":"version","args":["--version"],"assertions":[{"select":"stdout","op":"contains","expected":"1.2.0"}]}
+```
+
+Unstructured text remains unresolved, except in an explicitly labeled `## Context` section. Add explicit cases to the user-authored requirements and regenerate to resolve coverage. Plan validation re-derives the draft from the source and rejects edited expectations.
 
 `verify` requires a reviewed plan with a matching requirements hash. Commands are stored as an approved Python entry point and argument list per scenario. The runner invokes the venv interpreter and preserves literal argument boundaries. A proposed optional `--wheelhouse DIR` selects local dependency artifacts. Outputs are written to an explicit run directory with report-relative evidence references. Existing output destinations are rejected.
 

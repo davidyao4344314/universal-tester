@@ -1,9 +1,12 @@
 """Command-line entry point for the repository scaffold."""
 
 import argparse
+import json
 from collections.abc import Sequence
+from pathlib import Path
 
 from universal_tester import __version__
+from universal_tester.scenarios import draft
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -11,12 +14,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         prog="universal-tester",
         description=(
             "Universal Tester scaffold. "
-            "Requirements planning and verification are future milestones."
+            "Draft independent CLI scenarios from explicit Markdown cases."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.parse_args(argv)
-    parser.print_help()
+    commands = parser.add_subparsers(dest="command")
+    plan = commands.add_parser("plan", help="Draft scenarios without inspecting or running a target.")
+    plan.add_argument("--requirements", type=Path, required=True)
+    plan.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(argv)
+    if args.command == "plan":
+        try:
+            content = draft(args.requirements)
+            with args.out.open("x", encoding="utf-8") as stream:
+                json.dump(content, stream, indent=2, ensure_ascii=False)
+                stream.write("\n")
+        except (OSError, ValueError) as exc:
+            parser.exit(3, f"{exc}\n")
+    else:
+        parser.print_help()
     return 0
 
 

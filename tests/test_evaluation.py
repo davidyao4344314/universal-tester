@@ -9,7 +9,7 @@ def plan(operator="contains", unresolved=False):
             "id": "version", "source": {"start_line": 1, "end_line": 3},
             "assertions": [{"select": "stdout", "op": operator, "expected": "1.2.0"}],
         }],
-        "unresolved": [{"reason": "Ambiguous"}] if unresolved else [],
+        "unresolved": [{"reason": "Ambiguous", "source": {"start_line": 4, "end_line": 4}}] if unresolved else [],
     }
 
 
@@ -34,3 +34,19 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(evaluate({"scenarios": [], "unresolved": []}, [])["verdict"], "INCOMPLETE")
         observed = Observation("version", stdout=Capture("1.2.0", ""))
         self.assertEqual(evaluate(plan(), [observed])["verdict"], "INCOMPLETE")
+
+    def test_mixed_findings_share_reason_codes_and_keep_evidence(self):
+        full = Observation("version", stdout=Capture("other", "stdout.txt"))
+        result = evaluate(plan(unresolved=True), [full])
+        failed, unresolved = result["findings"]
+        self.assertEqual(failed["reason_code"], "CONTRADICTION")
+        self.assertEqual(failed["observed"], "other")
+        self.assertEqual(failed["evidence_id"], "stdout.txt")
+        self.assertEqual(unresolved["reason_code"], "UNRESOLVED_REQUIREMENT")
+        self.assertEqual(unresolved["detail"], "Ambiguous")
+        self.assertEqual(unresolved["source"]["start_line"], 4)
+
+        full = Observation("version", stdout=Capture("x" * 257, "large.txt"))
+        finding, = evaluate(plan(), [full])["findings"]
+        self.assertNotIn("observed", finding)
+        self.assertEqual(finding["evidence_id"], "large.txt")

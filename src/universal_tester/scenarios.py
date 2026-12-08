@@ -1,9 +1,13 @@
 """Derive verifiable cases from explicit, user-authored Markdown blocks."""
 
 import hashlib
+import io
 import json
 import re
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+
+from universal_tester.execution import read_bindings
+from universal_tester.paths import relative_file
 
 CASE_START = "```universal-tester-case"
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
@@ -43,15 +47,6 @@ def unique_fields(pairs):
     return fields
 
 
-def relative_file(value):
-    if not isinstance(value, str) or not value or "\\" in value or "\0" in value:
-        raise ValueError("Expected a relative file path.")
-    path = PurePosixPath(value)
-    if path.is_absolute() or ".." in path.parts or path.as_posix() != value or value == ".":
-        raise ValueError("Expected a normalized relative file path.")
-    return value
-
-
 def parse_case(raw):
     case = json.loads(raw, object_pairs_hook=unique_fields)
     if not isinstance(case, dict) or set(case) - {"id", "args", "assertions"}:
@@ -87,7 +82,7 @@ def parse_case(raw):
 def draft(path: Path) -> dict:
     raw = path.read_bytes()
     # Keep original line endings in citations and hash the exact bytes.
-    lines = raw.decode("utf-8").splitlines(keepends=True)
+    lines = io.StringIO(raw.decode("utf-8"), newline="").readlines()
     scenarios, unresolved = [], []
     identifiers = set()
 
@@ -144,6 +139,10 @@ def validate(path: Path, plan: dict) -> dict:
     expected = draft(path)
     if not isinstance(plan, dict) or plan.get("requirements_sha256") != expected["requirements_sha256"]:
         raise ValueError("Requirements revision changed or plan is invalid.")
-    if json.dumps(plan, sort_keys=True) != json.dumps(expected, sort_keys=True):
+    derived = {key: value for key, value in plan.items() if key != "execution"}
+    if json.dumps(derived, sort_keys=True) != json.dumps(expected, sort_keys=True):
         raise ValueError("The plan differs from its source requirements. Update the source and regenerate.")
+    if "execution" in plan:
+        read_bindings(plan["execution"], {scenario["id"] for scenario in expected["scenarios"]})
+        expected["execution"] = plan["execution"]
     return expected

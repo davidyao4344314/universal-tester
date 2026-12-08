@@ -19,7 +19,22 @@ Unstructured text remains unresolved, except in an explicitly labeled `## Contex
 
 `inspect` reports launch candidates and dependency declarations from local metadata and filenames. It does not select or execute a command, or derive assertions from candidate files.
 
-`verify` re-derives and validates the plan against the requirements. The current implementation writes a blocked report and returns 2 because an offline runner is still pending. Use a new report path outside the original project. This also applies to directories that resolve into the project through symlinks. Future execution will require a verified offline runner and an explicit launch selection.
+A reviewer can add the optional top-level `execution` member to the generated plan. Copy a candidate from `inspect` into `launch`. The optional `scenarios` object is keyed by case ID, with optional text `stdin` and `fixtures` mapping normalized workspace-relative paths to text.
+
+```json
+{
+  "execution": {
+    "launch": {"kind": "script", "name": "app.py"},
+    "scenarios": {
+      "version": {"stdin": "input\n", "fixtures": {"data/input.txt": "fixture\n"}}
+    }
+  }
+}
+```
+
+`verify` checks that the selected launch appears in the project's inspection results and that the source-derived plan is unchanged. Existing plans without `execution` still validate. The CLI currently writes a blocked report and returns 2 while the offline backend is pending. Use a new report path outside the original project, including through directory symlinks.
+
+Report schema version 2 gives every finding a `reason_code`. Unresolved findings put the original explanation in `detail`. Decisive findings carry an `evidence_id` and include small observed values when available, with `observed_complete` indicating whether the capture was truncated. An integrated backend retains referenced files in the report's sibling evidence directory.
 
 | Exit code | Meaning for `verify` |
 | --- | --- |

@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Literal
 
+MAX_INLINE_VALUE_BYTES = 256
+
 Verdict = Literal["PASS", "FAIL", "INCOMPLETE"]
 
 
@@ -31,18 +33,23 @@ def assertion_finding(assertion, observation):
             if select == "file"
             else getattr(observation, select)
         )
-    finding = {"assertion": assertion, "verdict": "INCOMPLETE", "reason": "EVIDENCE_UNAVAILABLE"}
+    finding = {"assertion": assertion, "verdict": "INCOMPLETE", "reason_code": "EVIDENCE_UNAVAILABLE"}
     if capture is None or not capture.evidence_id.strip() or type(capture.value) is not type(expected):
         return finding
     matched = expected in capture.value if operator == "contains" else capture.value == expected
     if capture.complete or (operator == "contains" and matched):
         finding.update(
             verdict="PASS" if matched else "FAIL",
-            reason="MATCH" if matched else "CONTRADICTION",
+            reason_code="MATCH" if matched else "CONTRADICTION",
             evidence_id=capture.evidence_id,
         )
+        if not isinstance(capture.value, str) or (
+            len(capture.value) <= MAX_INLINE_VALUE_BYTES
+            and len(capture.value.encode("utf-8", errors="replace")) <= MAX_INLINE_VALUE_BYTES
+        ):
+            finding.update(observed=capture.value, observed_complete=capture.complete)
     else:
-        finding.update(reason="EVIDENCE_TRUNCATED", evidence_id=capture.evidence_id)
+        finding.update(reason_code="EVIDENCE_TRUNCATED", evidence_id=capture.evidence_id)
     return finding
 
 
@@ -64,7 +71,12 @@ def evaluate(plan, observations: list[Observation]) -> dict:
         for assertion in scenario["assertions"]
     ]
     findings.extend(
-        {**item, "verdict": "INCOMPLETE", "reason_code": "UNRESOLVED_REQUIREMENT"}
+        {
+            "source": item["source"],
+            "detail": item["reason"],
+            "verdict": "INCOMPLETE",
+            "reason_code": "UNRESOLVED_REQUIREMENT",
+        }
         for item in plan["unresolved"]
     )
     counts = {

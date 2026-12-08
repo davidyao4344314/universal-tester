@@ -58,3 +58,33 @@ class ScenarioTests(unittest.TestCase):
         plan = draft(self.path)
         self.assertEqual(plan["scenarios"][0]["assertions"][0]["expected"], "<!-- literal -->")
         self.assertEqual(len(plan["unresolved"]), 1)
+
+    def test_physical_lines_preserve_endings_and_embedded_unicode_separator(self):
+        for ending in ("\n", "\r\n", "\r"):
+            with self.subTest(ending=ending):
+                quote = CASE.replace("\n", ending)
+                prose = "Prose with an embedded \u2028 separator" + ending
+                self.path.write_bytes((prose + quote).encode())
+                plan = draft(self.path)
+                self.assertEqual(plan["scenarios"][0]["source"], {
+                    "start_line": 2, "end_line": 4, "quote": quote,
+                })
+                self.assertEqual(plan["unresolved"][0]["source"]["quote"], prose)
+
+    def test_reviewed_input_cannot_alter_requirement_assertions(self):
+        plan = draft(self.path)
+        plan["execution"] = {
+            "launch": {"kind": "script", "name": "app.py"},
+            "scenarios": {"version": {"stdin": "read me", "fixtures": {"input.txt": "fixture"}}},
+        }
+        self.assertEqual(validate(self.path, plan), plan)
+        altered = copy.deepcopy(plan)
+        altered["scenarios"][0]["assertions"][0]["expected"] = "changed"
+        with self.assertRaisesRegex(ValueError, "differs"):
+            validate(self.path, altered)
+        for path in ("../escape.txt", "app.py"):
+            with self.subTest(path=path):
+                altered = copy.deepcopy(plan)
+                altered["execution"]["scenarios"]["version"]["fixtures"][path] = "invalid"
+                with self.assertRaises(ValueError):
+                    validate(self.path, altered)
